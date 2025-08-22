@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>題庫練習</title>
+<style>
+body { font-family: sans-serif; padding: 20px; }
+.question { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 8px; }
+button { margin: 5px 0; padding: 8px 12px; }
+.correct { color: green; font-weight: bold; }
+.wrong { color: red; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>題庫練習</h1>
+<div id="quiz"></div>
+<button onclick="nextQuestion()">下一題</button>
+
+<script>
+let questions = [];
+let currentQuestion = null;
+
+// 隨機打亂陣列
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+// 載入 JSON
+fetch("questions.json")
+  .then(res => res.json())
+  .then(data => {
+    questions = shuffle(data);
+    showQuestion();
+  });
+
+// 顯示題目
+function showQuestion() {
+  if(questions.length === 0) return;
+  currentQuestion = questions.pop(); // 取一題
+  const div = document.getElementById("quiz");
+  div.innerHTML = `<div class="question">
+    <p><b>${currentQuestion.id}. ${currentQuestion.question}</b></p>
+    ${currentQuestion.options.map((o,i) => `<button onclick="checkAnswer(${i+1})">${o}</button>`).join("")}
+    <p id="result"></p>
+  </div>`;
+}
+
+// 檢查答案
+function checkAnswer(selected) {
+  const result = document.getElementById("result");
+  if(selected === currentQuestion.answer) {
+    result.innerHTML = "<span class='correct'>答對了！</span>";
+  } else {
+    result.innerHTML = `<span class='wrong'>答錯！正確答案：${currentQuestion.options[currentQuestion.answer-1]}</span>`;
+  }
+}
+
+// 下一題
+function nextQuestion() {
+  if(questions.length === 0){
+    alert("已經沒有題目囉！請重新整理頁面開始。");
+    return;
+  }
+  showQuestion();
+}
+</script>
+</body>
+</html>
